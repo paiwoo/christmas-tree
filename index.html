@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>圣诞快乐</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="favicon.svg">
+<meta name="description" content="用手势或轻触把一棵发光星尘圣诞树散成星云、聚回树形、变成圣诞祝福。">
+<meta name="theme-color" content="#03060d">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="styles.css?v=26">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/build/three.module.js",
+    "three/addons/": "./vendor/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+
+<canvas id="stage" aria-label="粒子圣诞树画面"></canvas>
+
+<!-- ---------- 顶栏（已隐藏玩法与开源代码文字，保持纯粹沉浸体验） ---------- -->
+<header class="top" hidden>
+  <div class="brand" hidden></div>
+  <nav class="top__nav">
+    <button class="link" id="guideBtn" type="button" aria-expanded="false" aria-controls="gestures">玩法</button>
+  </nav>
+</header>
+
+<!-- ---------- 左上角：诗意代码流（已隐藏，避免平板端与主标题重叠） ---------- -->
+<aside class="codeflow" id="codeflow" hidden aria-hidden="true">
+  <div class="codeflow__head">noel.js</div>
+  <ol class="codeflow__lines" id="codeLines">
+    <li data-at="0.05" class="is-dim"><span class="ln">1</span><code>// Christmas Eve</code></li>
+    <li data-at="0.20"><span class="ln">2</span><code>const tree = new Pine();</code></li>
+    <li data-at="0.35"><span class="ln">3</span><code>const light = gift.open();</code></li>
+    <li data-at="0.70"><span class="ln">4</span><code>await light.spiral();</code></li>
+    <li data-at="1.60"><span class="ln">5</span><code>const dust = light.scatter();</code></li>
+    <li data-at="2.10"><span class="ln">6</span><code>await dust.gather();</code></li>
+    <li data-at="2.55"><span class="ln">7</span><code>tree.formFrom(dust);</code></li>
+    <li data-at="3.65"><span class="ln">8</span><code>await dust.trace(ribbon);</code></li>
+    <li data-at="4.25"><span class="ln">9</span><code id="codeTipLine">tree.tip = heart(dust);</code></li>
+    <li data-at="4.75"><span class="ln">10</span><code>write("Merry Christmas");</code></li>
+  </ol>
+</aside>
+
+<!-- ---------- 左侧主栏 ---------- -->
+<section class="hero" id="hero">
+  <h1 class="hero__title">
+    <span class="hero__line">Merry</span>
+    <em class="hero__line hero__line--gold">Christmas</em>
+    <span class="hero__sparks" aria-hidden="true">
+      <i class="h-spark" style="left:11%;top:14%;--p:0.2"></i>
+      <i class="h-spark" style="left:58%;top:18%;--p:1.7"></i>
+      <i class="h-spark" style="left:82%;top:42%;--p:3.1"></i>
+      <i class="h-spark" style="left:24%;top:64%;--p:4.4"></i>
+      <i class="h-spark" style="left:68%;top:78%;--p:5.5"></i>
+      <i class="h-spark" style="left:44%;top:48%;--p:2.5"></i>
+    </span>
+  </h1>
+  <p class="hero__sub" hidden></p>
+
+  <div class="count" id="countWrap">
+    <p class="count__label" id="countLabel">距圣诞还有</p>
+    <div class="count__row" id="count">
+      <span class="unit"><b class="unit__n" id="cdD">--</b><i class="unit__u">天</i></span>
+      <span class="unit"><b class="unit__n" id="cdH">--</b><i class="unit__u">小时</i></span>
+      <span class="unit"><b class="unit__n" id="cdM">--</b><i class="unit__u">分</i></span>
+      <span class="unit"><b class="unit__n" id="cdS">--</b><i class="unit__u">秒</i></span>
+    </div>
+    <div class="count__arrived" id="countArrived" hidden>
+      <b class="count__date" id="countDate"></b>
+      <span class="count__wish">圣诞快乐 · 愿此刻星光常伴</span>
+    </div>
+  </div>
+  <p class="hero__note" id="camNote" hidden></p>
+</section>
+
+<!-- ---------- 右侧控制列 ---------- -->
+<aside class="rail" aria-label="画面控制">
+
+  <div class="rail__item">
+    <button class="orb" id="camBtn" type="button" aria-label="开启手势互动" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 14V7a1.5 1.5 0 0 1 3 0v5"/>
+          <path d="M11 12V6a1.5 1.5 0 0 1 3 0v6"/>
+          <path d="M14 12.5V8a1.5 1.5 0 0 1 3 0v8c0 3.6-2.9 6.5-6.5 6.5S4 19.6 4 16v-3a1.5 1.5 0 0 1 3 0"/>
+        </g>
+      </svg>
+      <span class="orb__tip" id="camBtnLabel">手势互动</span>
+    </button>
+  </div>
+
+  <div class="rail__item" hidden>
+    <div class="pop" id="palettePop" hidden>
+      <div class="swatches" role="radiogroup" aria-label="配色"><!-- 由 ui 代码填充 --></div>
+    </div>
+    <button class="orb" id="paletteBtn" type="button" aria-label="配色" aria-expanded="false" aria-controls="palettePop">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.3 0 2-.8 2-1.7 0-1.2-1-1.6-1-2.6 0-.8.7-1.4 1.6-1.4h1.6a4.3 4.3 0 0 0 4.3-4.3c0-3.9-3.6-7-8.1-7z"/>
+          <circle cx="8" cy="11" r="1.1" fill="currentColor" stroke="none"/>
+          <circle cx="12" cy="8" r="1.1" fill="currentColor" stroke="none"/>
+          <circle cx="16" cy="10.5" r="1.1" fill="currentColor" stroke="none"/>
+        </g>
+      </svg>
+      <span class="orb__tip">配色</span>
+    </button>
+  </div>
+
+  <div class="rail__item" hidden>
+    <button class="orb" id="topBtn" type="button" aria-label="切换树顶：星尘爱心">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 20s-7-4.4-9-8.6C1.4 8.2 3.3 5 6.6 5c2 0 3.6 1.1 5.4 3.1C13.8 6.1 15.4 5 17.4 5c3.3 0 5.2 3.2 3.6 6.4C19 15.6 12 20 12 20z"
+              fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+      </svg>
+      <span class="orb__tip" id="topBtnLabel">树顶：星尘爱心</span>
+    </button>
+  </div>
+
+  <div class="rail__item">
+    <button class="orb" id="shapeBtn" type="button" aria-label="变成祝福">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3.5 5 18.5h14z"/><path d="M9.5 21.5h5"/>
+        </g>
+      </svg>
+      <span class="orb__tip" id="shapeBtnLabel">变成祝福</span>
+    </button>
+  </div>
+
+  <div class="rail__item">
+    <div class="pop" id="spreadPop" hidden>
+      <label class="slider">
+        <span class="slider__label">散开</span>
+        <input class="slider__input" id="spread" type="range" min="0" max="100" value="0" aria-label="粒子散开程度">
+      </label>
+    </div>
+    <button class="orb" id="spreadBtn" type="button" aria-label="散开" aria-expanded="false" aria-controls="spreadPop">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <path d="M12 12h.01"/><path d="M6.5 7.5h.01"/><path d="M17.5 7.5h.01"/>
+          <path d="M5 15.5h.01"/><path d="M19 15.5h.01"/><path d="M12 4h.01"/><path d="M12 20h.01"/>
+          <path d="M8.5 11h.01"/><path d="M15.5 11h.01"/>
+        </g>
+      </svg>
+      <span class="orb__tip">散开</span>
+    </button>
+  </div>
+
+  <div class="rail__item">
+    <button class="orb" id="musicBtn" type="button" aria-label="背景音乐" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18V6.8l10-2.3V16"/>
+          <circle cx="6.5" cy="18" r="2.5"/>
+          <circle cx="16.5" cy="16" r="2.5"/>
+        </g>
+      </svg>
+      <span class="orb__tip" id="musicBtnLabel">星夜音乐</span>
+    </button>
+  </div>
+
+  <div class="rail__item">
+    <button class="orb" id="replayBtn" type="button" aria-label="重播入场">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 8.8"/>
+          <path d="M4.5 4.8v4h4"/>
+        </g>
+      </svg>
+      <span class="orb__tip">重播入场</span>
+    </button>
+  </div>
+
+  <div class="rail__item">
+    <button class="orb" id="fsBtn" type="button" aria-label="全屏显示">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4.5 9V5.5a1 1 0 0 1 1-1H9"/>
+          <path d="M19.5 9V5.5a1 1 0 0 0-1-1H15"/>
+          <path d="M4.5 15v3.5a1 1 0 0 0 1 1H9"/>
+          <path d="M19.5 15v3.5a1 1 0 0 1-1 1H15"/>
+        </g>
+      </svg>
+      <span class="orb__tip" id="fsBtnLabel">全屏显示</span>
+    </button>
+  </div>
+
+  <div class="rail__item">
+    <button class="orb" id="photoTextBtn" type="button" aria-label="带字拍摄（保留左侧大字，隐藏按钮）">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4.5 8.5h3l1.6-2.2h5.8l1.6 2.2h3a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5V10a1.5 1.5 0 0 1 1.5-1.5z"/>
+          <circle cx="12" cy="14" r="3.2"/>
+        </g>
+      </svg>
+      <span class="orb__tip">带字拍摄</span>
+    </button>
+  </div>
+
+  <div class="rail__item">
+    <button class="orb" id="hideBtn" type="button" aria-label="纯树拍摄（全隐藏并居中）">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 12s3.2-5.5 8-5.5S20 12 20 12s-3.2 5.5-8 5.5S4 12 4 12z"/>
+          <circle cx="12" cy="12" r="2.2"/><path d="m4.5 19.5 15-15"/>
+        </g>
+      </svg>
+      <span class="orb__tip">纯树拍摄</span>
+    </button>
+  </div>
+
+</aside>
+
+<!-- ---------- 摄像头静默采集（不显示人脸画面，仅后台识别手势） ---------- -->
+<div class="cam cam--silent" id="cam" hidden aria-hidden="true">
+  <video id="video" playsinline muted></video>
+  <span class="cam__dot" id="camDot"></span>
+</div>
+
+<!-- ---------- 起手引导：开启摄像头后出现，识别到手就消失 ---------- -->
+<div class="coach" id="coach" hidden role="status">
+  <svg class="coach__icon" viewBox="0 0 48 48" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 27V12.5a2.5 2.5 0 0 1 5 0V24"/>
+      <path d="M23 23.5v-13a2.5 2.5 0 0 1 5 0V24"/>
+      <path d="M28 24.5v-11a2.5 2.5 0 0 1 5 0V26"/>
+      <path d="M33 26.5v-7a2.5 2.5 0 0 1 5 0v13c0 6.6-5.4 12-12 12h-2c-4 0-6.6-1.7-8.8-4.9l-5.4-8a2.6 2.6 0 0 1 4.1-3.1L18 32"/>
+    </g>
+  </svg>
+  <p class="coach__text">把手伸到镜头前，掌心朝向摄像头</p>
+  <p class="coach__hint">光线太暗会认不出来，开一盏灯就好</p>
+</div>
+
+<!-- ---------- 底部：可折叠悬念手势提示（只提示动作、不剧透效果；左侧箭头可收起，全屏/拍摄自动隐藏） ---------- -->
+<footer class="bottom">
+  <div class="gesture-dock" id="gestureDock">
+    <button class="gesture-toggle" id="gestureToggle" type="button" aria-label="收起手势提示" aria-expanded="true" aria-controls="gestures">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M14.5 6.5 9 12l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <ul class="gestures" id="gestures">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 14V7a1.5 1.5 0 0 1 3 0v5"/><path d="M11 12V6a1.5 1.5 0 0 1 3 0v6"/><path d="M14 12.5V8a1.5 1.5 0 0 1 3 0v8c0 3.6-2.9 6.5-6.5 6.5S4 19.6 4 16v-3a1.5 1.5 0 0 1 3 0"/></g></svg><span>张开</span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="9" width="14" height="10" rx="4"/><path d="M8 9V7.5a1.5 1.5 0 0 1 3 0V9M11 9V6.5a1.5 1.5 0 0 1 3 0V9M14 9V7.5a1.5 1.5 0 0 1 3 0V9"/></g></svg><span>握拳</span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m9 8-4 4 4 4"/><path d="m15 8 4 4-4 4"/></g></svg><span>握拳拉转</span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 12.5 7.2 4.8a1.4 1.4 0 0 1 2.7-.8l2.1 7.2"/><path d="M12.5 12.5l2.3-7.7a1.4 1.4 0 0 1 2.7.8l-2.1 7.4"/><path d="M7.5 13.5c0 4 2.2 6.5 5 6.5s5-2.5 5-6.5"/></g></svg><span>比耶</span></li>
+    </ul>
+  </div>
+  <p class="privacy" id="privacy" hidden></p>
+  <p class="sig" hidden><span class="sig__by"></span></p>
+</footer>
+
+<!-- ---------- 拆开的礼盒（无框星光手写信：零边框直接浮于右侧夜空） ---------- -->
+<div class="gift-backdrop" id="giftBackdrop" hidden></div>
+<div class="gift" id="giftCard" hidden role="dialog" aria-label="圣诞礼物祝福">
+  <span class="gift__badge" id="giftBadge" hidden></span>
+  <div class="gift__body">
+    <img class="gift__img" id="giftImg" alt="" hidden>
+    <h2 class="gift__title" id="giftTitle"></h2>
+    <div class="gift__rule" aria-hidden="true"></div>
+    <div class="gift__msg" id="giftMsg"></div>
+  </div>
+
+  <div class="gift__foot" hidden>
+    <button class="gift__next" id="giftNext" type="button">下一份祝福 →</button>
+    <span class="gift__sep" aria-hidden="true">·</span>
+    <button class="gift__close-txt" id="giftClose" type="button">轻点收起</button>
+  </div>
+</div>
+
+<p class="restore" id="restore" hidden>按 <kbd>H</kbd> 或点一下，恢复界面</p>
+
+<noscript><p class="fallback">这棵树需要 JavaScript 才能长出来。</p></noscript>
+
+<script type="module" src="src/main.js?v=44"></script>
+</body>
+</html>
