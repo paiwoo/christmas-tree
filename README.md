@@ -6,7 +6,7 @@
 
 **简体中文 · [English](README.en.md)**
 
-[在线体验](https://paiwoo.github.io/christmas-tree/) · [下载离线版](https://github.com/paiwoo/christmas-tree/releases/latest) · [反馈问题](https://github.com/paiwoo/christmas-tree/issues)
+[在线地址 1 · Cloudflare](https://christmas.paiven.ccwu.cc/) · [在线地址 2 · GitHub Pages](https://paiwoo.github.io/christmas-tree/) · [下载离线版](https://github.com/paiwoo/christmas-tree/releases/latest) · [反馈问题](https://github.com/paiwoo/christmas-tree/issues)
 
 ![粒子圣诞树，带祝福文字与倒计时](docs/preview.jpg)
 
@@ -14,7 +14,7 @@
 
 | 我想做什么 | 打开方式 |
 | --- | --- |
-| 马上体验，或发给朋友 | 打开[在线页面](https://paiwoo.github.io/christmas-tree/)，无需安装 |
+| 马上体验，或发给朋友 | 打开[在线地址 1](https://christmas.paiven.ccwu.cc/) 或[在线地址 2](https://paiwoo.github.io/christmas-tree/)，无需安装 |
 | 下载后断网使用 | 下载 Release 中的 `christmas-tree-offline.zip`，解压后打开 HTML |
 | 自己修改或部署 | 下载 `christmas-tree-source.zip`，见文末部署说明 |
 

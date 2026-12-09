@@ -6,7 +6,7 @@ An interactive particle tree with aurora, snow, gift boxes, and a Christmas coun
 
 **[简体中文](README.md) · English**
 
-[Live demo](https://paiwoo.github.io/christmas-tree/) · [Offline download](https://github.com/paiwoo/christmas-tree/releases/latest) · [Report an issue](https://github.com/paiwoo/christmas-tree/issues)
+[Live demo 1 · Cloudflare](https://christmas.paiven.ccwu.cc/) · [Live demo 2 · GitHub Pages](https://paiwoo.github.io/christmas-tree/) · [Offline download](https://github.com/paiwoo/christmas-tree/releases/latest) · [Report an issue](https://github.com/paiwoo/christmas-tree/issues)
 
 ![Particle Christmas tree with greeting and countdown](docs/preview.jpg)
 
@@ -14,7 +14,7 @@ An interactive particle tree with aurora, snow, gift boxes, and a Christmas coun
 
 | What you want | Where to start |
 | --- | --- |
-| Try it or share it with a friend | Open the [live page](https://paiwoo.github.io/christmas-tree/); no installation required |
+| Try it or share it with a friend | Open [live demo 1](https://christmas.paiven.ccwu.cc/) or [live demo 2](https://paiwoo.github.io/christmas-tree/); no installation required |
 | Use it without a connection | Download `christmas-tree-offline.zip` from Releases, extract it, and open the HTML |
 | Modify or host it yourself | Download `christmas-tree-source.zip`; see deployment below |
 
