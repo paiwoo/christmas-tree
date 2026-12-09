@@ -52,7 +52,7 @@ assert.equal(broken.video.srcObject, null);
 
 const good = await setup();
 await good.tracker.start();
-assert.deepEqual(good.events, ['permission', 'video', 'model', 'ready']);
+assert.deepEqual(good.events, ['permission', 'video', 'runtime', 'model', 'ready']);
 assert.equal(good.tracker.running, true);
 good.tracker.stop();
 assert.equal(good.stopped(), 1);

@@ -31,6 +31,7 @@ export function createHandTracker({ video, onFrame, onLost, onStatus }) {
   let lastVideoTime = -1;
   let attempt = 0;
   let loadingLandmarker = null;
+  let modelStage = 'runtime';
 
   let stableFrames = 0;
   let lostFrames = 0;
@@ -54,8 +55,11 @@ export function createHandTracker({ video, onFrame, onLost, onStatus }) {
 
   async function loadLandmarker() {
     if (landmarker) return landmarker;
+    modelStage = 'runtime';
     visionMod = await import(`${VISION}/vision_bundle.mjs`);
     visionFiles = await visionMod.FilesetResolver.forVisionTasks(`${VISION}/wasm`);
+    modelStage = 'model';
+    if (stream) onStatus?.('model');
 
     // 安卓手机（如小米 15 骁龙 8 至尊版）直接采用高稳定 CPU WASM 代理，避免与 Three.js 抢 WebGL 上下文导致静默无结果；
     // 平板/iOS/桌面优先 GPU，失败自动降级 CPU
@@ -108,12 +112,12 @@ export function createHandTracker({ video, onFrame, onLost, onStatus }) {
       video.muted = true;
       video.srcObject = stream;
       await wait(video.play(), 15000);
-      stage = 'model';
+      stage = 'runtime';
       onStatus?.(stage);
       loadingLandmarker ??= loadLandmarker().catch(error => { loadingLandmarker = null; throw error; });
       await wait(loadingLandmarker, 90000);
     } catch (error) {
-      error.stage = stage;
+      error.stage = stage === 'runtime' ? modelStage : stage;
       stop();
       throw error;
     }

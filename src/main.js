@@ -1,5 +1,5 @@
 import { createScene } from './scene.js?v=45';
-import { createHandTracker } from './hands.js?v=45';
+import { createHandTracker } from './hands.js?v=46';
 import { createGiftUI } from './gifts.js?v=44';
 import { createMusicBox } from './audio.js?v=44';
 import { PALETTES } from './palette.js';
@@ -588,6 +588,7 @@ function handLost() {
   camDot.dataset.live = '0';
 }
 
+const handSteps = { permission: ['11', 0], video: ['12', 20], runtime: ['13', 40], model: ['14', 65] };
 async function startCamera() {
   if (camBtn.disabled) return;
   camBtnLabel.textContent = '准备手势…';
@@ -607,18 +608,20 @@ async function startCamera() {
     camBtn.setAttribute('aria-label', '关闭手势互动');
     camBtnLabel.textContent = '关闭手势';
   } catch (err) {
+    window.christmasLoading?.hide();
     console.warn('手势互动暂不可用：', err);
     clearTimeout(handHintTimer);
+    const loadingResources = err.stage === 'model' || err.stage === 'runtime';
     const tips = {
       NotAllowedError: '请在浏览器的网站设置中允许摄像头，然后点击重试。若在应用内打开，请复制在线地址，用 Safari、Chrome 等系统浏览器打开。',
       SecurityError: '请用 Safari、Chrome 等系统浏览器打开 HTTPS 在线地址，再开启手势互动。',
       NotFoundError: '请连接或启用摄像头，然后点击重试。',
       NotReadableError: '请关闭正在使用摄像头的其他应用，然后点击重试。',
-      TimeoutError: err.stage === 'model' ? '手势模型仍未准备完成，请检查网络后重试，或切换另一个在线入口。' : '请查看浏览器的摄像头授权提示，允许后点击重试。',
+      TimeoutError: loadingResources ? '手势还在准备，请检查网络后重试，或换一个入口。' : '请查看浏览器的摄像头授权提示，允许后点击重试。',
     };
-    $('handStatusText').textContent = tips[err.name] || (err.stage === 'model'
+    $('handStatusText').textContent = (tips[err.name] || (loadingResources
       ? '手势识别资源尚未准备完成，请检查网络后重试，或换一个在线入口。'
-      : '请确认摄像头权限已开启，并用系统浏览器重新尝试手势互动。');
+      : '请确认摄像头权限已开启，并用系统浏览器重新尝试手势互动。')) + ` · ${handSteps[err.stage]?.[0] || '11'}`;
     $('handStatus').hidden = false;
     $('handProgress').hidden = true;
     $('handRetry').hidden = false;
@@ -636,18 +639,25 @@ function handStatus(stage) {
   const messages = {
     permission: '请在浏览器提示中允许摄像头，用手势来控制圣诞树。',
     video: '正在准备摄像头画面…',
+    runtime: '首次准备稍慢，稍等一会儿就好。',
     model: '正在加载手势识别模型，请稍后。首次准备时间稍长，同一浏览器再次开启通常会更快。',
     ready: '手势已准备好，请将手掌放入画面，保持手部光线充足。',
   };
-  $('handStatus').hidden = false;
+  $('handStatus').hidden = stage !== 'ready';
   $('handStatusText').textContent = messages[stage];
   if (window.christmasStatus) {
     window.christmasStatus.hand = stage;
     window.christmasStatus.handError = '';
   }
   if (stage === 'ready') {
+    window.christmasLoading?.show('14', 100, '手势准备中');
+    window.christmasLoading?.hide();
     $('handProgress').hidden = true;
     handHintTimer = setTimeout(() => { $('handStatus').hidden = true; }, 5000);
+  } else {
+    const [code, progress] = handSteps[stage];
+    window.christmasLoading?.show(code, progress, '手势准备中', stage === 'permission'
+      ? '请在浏览器提示里允许摄像头' : '首次准备稍慢，再次开启通常会更快');
   }
 }
 $('handRetry').addEventListener('click', startCamera);
