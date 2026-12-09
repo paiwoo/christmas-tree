@@ -97,7 +97,7 @@
       if (fonts.some(matches => matches.length === 0)) throw new Error('字体样式尚未就绪');
       await document.fonts.ready;
       step(40, '加载粒子画面', '03');
-      await import('./main.js?v=47');
+      await import('./main.js?v=47-oss1');
       if (state.error) throw new Error(state.error);
       step(95, '确认画面', '04');
       await new Promise(resolve => requestAnimationFrame(resolve));

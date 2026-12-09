@@ -6,7 +6,7 @@
  *   - hold  （过渡姿态）    → 保持当前状态不乱抖
  */
 
-import { fetchHandAsset } from './hand-assets.js?v=47';
+import { fetchHandAsset } from './hand-assets.js?v=47-oss1';
 
 const VISION = new URL('../vendor/mediapipe', import.meta.url).href;
 const MODEL = new URL('../models/hand_landmarker.task', import.meta.url).href;
@@ -62,6 +62,7 @@ export function createHandTracker({ video, onFrame, onLost, onStatus }) {
     if (landmarker) return landmarker;
     const controller = loadingController = new AbortController();
     const urls = [];
+    const route = {};
     let success = false;
     let candidate;
     const assets = { fileset: null, model: null };
@@ -71,7 +72,18 @@ export function createHandTracker({ video, onFrame, onLost, onStatus }) {
     };
     try {
       modelStage = 'runtime';
-      visionMod = await import(`${VISION}/vision_bundle.mjs`);
+      if (!visionMod && globalThis.christmasOffline) {
+        visionMod = await import(`${VISION}/vision_bundle.mjs`);
+      } else if (!visionMod) {
+        const path = 'vendor/mediapipe/vision_bundle.mjs';
+        const bytes = await fetchHandAsset(`${VISION}/vision_bundle.mjs`, {
+          path, kind: 'script', expectedBytes: 139953, signal: controller.signal, route,
+          onProgress: report('runtime', 40, 41),
+        });
+        const moduleURL = URL.createObjectURL(new Blob([bytes], { type: 'text/javascript' }));
+        try { visionMod = await import(moduleURL); }
+        finally { URL.revokeObjectURL(moduleURL); }
+      }
       visionFiles = await visionMod.FilesetResolver.forVisionTasks(`${VISION}/wasm`);
       if (controller.signal.aborted) throw controller.signal.reason;
       modelStage = 'model';
@@ -79,7 +91,7 @@ export function createHandTracker({ video, onFrame, onLost, onStatus }) {
       assets.model = globalThis.christmasOffline
         ? await globalThis.christmasOffline.bytes('models/hand_landmarker.task')
         : await fetchHandAsset(MODEL, { path: 'models/hand_landmarker.task', kind: 'model', expectedBytes: 7819105,
-          signal: controller.signal, onProgress: report('model', 40, 65) });
+          signal: controller.signal, route, onProgress: report('model', 40, 65) });
       modelStage = 'engine';
       onStatus?.('engine');
       assets.fileset = { ...visionFiles };
@@ -91,7 +103,7 @@ export function createHandTracker({ video, onFrame, onLost, onStatus }) {
           const path = `vendor/mediapipe/wasm/${visionFiles[key].split('/').pop()}`;
           const size = path.includes('nosimd') ? (kind === 'wasm' ? 9376240 : 203672) : expectedBytes;
           const bytes = await fetchHandAsset(visionFiles[key], { path, kind, expectedBytes: size,
-            signal: controller.signal, onProgress: report('engine', start, end) });
+            signal: controller.signal, route, onProgress: report('engine', start, end) });
           const url = URL.createObjectURL(new Blob([bytes], { type: kind === 'wasm' ? 'application/wasm' : 'text/javascript' }));
           urls.push(url);
           assets.fileset[key] = url;

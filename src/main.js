@@ -1,5 +1,5 @@
 import { createScene } from './scene.js?v=45';
-import { createHandTracker } from './hands.js?v=47';
+import { createHandTracker } from './hands.js?v=47-oss1';
 import { createGiftUI } from './gifts.js?v=44';
 import { createMusicBox } from './audio.js?v=44';
 import { PALETTES } from './palette.js';
