@@ -1000,6 +1000,14 @@ export function createScene(canvas) {
     new THREE.Vector2(Math.round(window.innerWidth * bloomScale), Math.round(window.innerHeight * bloomScale)),
     0.58, 0.52, 0.86
   );
+  // Fade the finite blur kernel to near zero at its edge, avoiding square halos.
+  for (const material of bloomPass.separableBlurMaterials) {
+    const radius = material.defines.KERNEL_RADIUS;
+    const sigma = radius / 3;
+    for (let i = 0; i < radius; i++) {
+      material.uniforms.gaussianCoefficients.value[i] = Math.exp(-0.5 * i * i / (sigma * sigma));
+    }
+  }
   // 还原 baobaolong-art 原版 (0.58, 0.52, 0.86) 清透克制光晕，同时锁住 Alpha<=1 与极端尖峰<=1.65 防 32x32 方块
   if (bloomPass.highPassUniforms && bloomPass.highPassUniforms.smoothWidth) {
     bloomPass.highPassUniforms.smoothWidth.value = 0.12;
