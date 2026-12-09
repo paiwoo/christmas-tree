@@ -1,21 +1,21 @@
-MIT License
-
+Particle Christmas Tree — Personal and Non-Commercial Use License
+Version 1.0, 2026-12-09
 Copyright (c) 2026 Paiven
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+中文条款
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. 适用范围：本许可适用于权利人有权许可且未另行标注的项目自有代码与内容。第三方组件、字体、模型及其他素材适用其各自许可，不因本文件受到额外限制。配乐单独按第4条处理。
+2. 许可：允许个人、非商业目的的使用、复制、学习、修改和DIY。非商业分享项目自有部分或修改版时，应保留本许可及版权说明，说明修改情况，不得给予超出本许可的权利。
+3. 商业限制：未经权利人事先书面授权，不得将本项目、修改版、离线HTML或项目自有素材作为付费商品、付费下载或付费交付内容销售，也不得将本许可覆盖的内容用于其他商业用途。联系或申请不构成授权。
+4. 配乐：配乐不包含在第2条的复制、修改或再分发许可中。允许个人在原页面或随附离线页面中播放欣赏；不授予配乐的商业使用、单独提取、改编或再分发许可。本条不构成对配乐独占版权或可向他人授予商用权的保证。
+5. 历史授权：本次许可变更不追溯撤销此前已按MIT许可提供的代码或既有接收者依据MIT取得的权利。配乐此前亦明确排除在代码的MIT许可范围外。本文件不限制任何第三方许可已授予的权利。
+6. 无保证：在适用法律允许的范围内，内容按现状提供，不作适销性、特定用途适用性、不侵权或持续可用性保证。权利人不对使用产生的损失承担责任。
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+English terms
+
+1. Scope. These terms cover project-owned code and content that the licensor has authority to license and that are not separately marked. Third-party components, fonts, models, and other assets retain their own licenses without additional restrictions from this document. Music is addressed separately in section 4.
+2. Grant. Personal, non-commercial use, copying, study, modification, and DIY are permitted. Non-commercial sharing of project-owned material or modifications must retain this license and copyright notice, identify modifications, and grant no rights beyond these terms.
+3. Commercial restriction. Prior written authorization is required to sell this project, modifications, offline HTML, or project-owned assets as paid products, paid downloads, or paid deliverables, or otherwise use material covered by this license commercially. Contacting the licensor or requesting permission does not itself grant permission.
+4. Music. Music is excluded from the copying, modification, and redistribution grant in section 2. Personal playback within the original page or bundled offline page is permitted. No commercial use, extraction, adaptation, or redistribution license for the music is granted. This clause is not a representation of exclusive copyright ownership or authority to grant commercial music rights.
+5. Existing grants. This change does not retroactively revoke MIT licenses previously granted for code or rights existing recipients obtained under MIT. Music was already expressly excluded from the code's MIT license. Rights granted by third-party licenses remain unaffected.
+6. Disclaimer. To the extent permitted by applicable law, the material is provided AS IS, without warranties of merchantability, fitness for a particular purpose, non-infringement, or continued availability. The licensor is not liable for losses arising from use.

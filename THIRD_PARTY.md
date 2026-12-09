@@ -1,6 +1,6 @@
 # 第三方组件与素材
 
-项目代码的 MIT License 不覆盖第三方组件及素材。
+第三方组件及素材按各自许可提供。项目自有部分的非商业许可不改变这些许可已授予的权利。
 
 | 组件 | 版本 | 许可 |
 | --- | --- | --- |
@@ -11,4 +11,4 @@
 
 手势模型来自 [MediaPipe Hand Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker)。
 
-配乐《Snowy Night Waltz》不属于项目代码的 MIT 授权范围。
+配乐《Snowy Night Waltz》不包含在项目代码许可中，仅供个人在页面内播放欣赏；不授予商业使用、单独提取、改编或再分发许可。此前版本的代码 MIT 许可亦未包含配乐。
