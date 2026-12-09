@@ -205,13 +205,19 @@ const SNOW_FRAG = /* glsl */ `
 
 export function createScene(canvas) {
   const q = detectQuality();
+  let resolutionScale = 1;
+  function pixelRatio() {
+    const native = Math.min(window.devicePixelRatio || 1, q.pr);
+    // Keep phone/tablet composition intact; bound desktop fill cost on large/high-DPI displays.
+    return q.mobile ? native : Math.min(native, Math.sqrt(3686400 / (innerWidth * innerHeight))) * resolutionScale;
+  }
   const P_COUNT = q.count;
   // 单 Pass 直出时在自定义着色器末尾补标准 ACES 色调映射与 sRGB 转换，确保色彩与桌面端 OutputPass 100% 一致、不偏蓝
   const OUT_CHUNK = q.useBloom ? '' : '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
 
-  // 全局开启硬件抗锯齿（移动 Tile GPU 的 MSAA 近乎零开销），彻底消除礼盒边缘锯齿感
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, q.pr));
+  // The composer already resolves its own target; a multisampled fullscreen output adds no edge detail.
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !q.useBloom, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(pixelRatio());
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.94;
@@ -988,7 +994,7 @@ export function createScene(canvas) {
     samples: q.mobile ? 0 : 4,
   });
   const composer = new EffectComposer(renderer, rt);
-  composer.setPixelRatio(Math.min(window.devicePixelRatio || 1, q.pr));
+  composer.setPixelRatio(pixelRatio());
   composer.setSize(window.innerWidth, window.innerHeight);
   const bloomPass = new UnrealBloomPass(
     new THREE.Vector2(Math.round(window.innerWidth * bloomScale), Math.round(window.innerHeight * bloomScale)),
@@ -1068,11 +1074,20 @@ export function createScene(canvas) {
   function resize() {
     const w = window.innerWidth, h = window.innerHeight;
     const narrow = w / h < 0.85;
+    const pr = pixelRatio();
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    renderer.setPixelRatio(pr);
     renderer.setSize(w, h, false);
+    composer.setPixelRatio(pr);
     composer.setSize(w, h);
-    bloomPass.setSize(Math.round(w * bloomScale), Math.round(h * bloomScale));
+    const bloomRatio = Math.min(pr, bloomScale);
+    bloomPass.setSize(Math.round(w * bloomRatio), Math.round(h * bloomRatio));
+    scene.traverse(object => {
+      const uniforms = object.material?.uniforms;
+      if (uniforms?.uPR) uniforms.uPR.value = pr;
+      if (uniforms?.uPixelRatio) uniforms.uPixelRatio.value = pr;
+    });
     const hs = computeHeightScale() * (q.mobile ? 1.18 : 1.0);
     sharedTreeUniforms.uHeightScale.value = hs;
     if (heartVisual.userData.heartMat) {
@@ -1212,6 +1227,12 @@ export function createScene(canvas) {
      ============================================================ */
   const clock = new THREE.Clock();
   let raf = 0;
+  let lastFrameMs = 0;
+  let sampleStart = 0;
+  let sampleFrames = 0;
+  let slowWindows = 0;
+  let stopped = false;
+  const warmupStart = performance.now();
   let smoothDt = 1 / 60;
   let celebActive = false;
   let celebTime = 0;
@@ -1223,8 +1244,35 @@ export function createScene(canvas) {
     fwUniforms.uCelebT.value = 0;
   }
 
-  function frame() {
+  function frame(now = performance.now()) {
+    if (stopped || document.hidden) return;
     raf = requestAnimationFrame(frame);
+    const interval = 1000 / 60;
+    const elapsed = now - lastFrameMs;
+    if (lastFrameMs && elapsed < interval - 0.75) return;
+    lastFrameMs = now - (elapsed >= interval ? elapsed % interval : 0);
+    if (!sampleStart) sampleStart = now;
+    sampleFrames++;
+    if (now - sampleStart >= 2000) {
+      const fps = sampleFrames * 1000 / (now - sampleStart);
+      if (window.christmasStatus) window.christmasStatus.render = {
+        fps: Math.round(fps), pixelRatio: Number(renderer.getPixelRatio().toFixed(2)),
+        width: canvas.width, height: canvas.height, particles: P_COUNT,
+        geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures,
+        programs: renderer.info.programs.length,
+      };
+      // Require sustained slow rendering after shader/entrance warm-up before reducing resolution.
+      if (!q.mobile && now - warmupStart > 8000 && !frozen) {
+        slowWindows = fps < 48 ? slowWindows + 1 : 0;
+        if (slowWindows >= 2 && resolutionScale > 0.6) {
+          resolutionScale = Math.max(0.6, resolutionScale - 0.1);
+          resize();
+          slowWindows = 0;
+        }
+      }
+      sampleStart = now;
+      sampleFrames = 0;
+    }
     const rawDt = frozen ? 0 : Math.min(clock.getDelta(), 0.05);
     // 对帧间隔做轻度平滑，彻底过滤浏览器合成微抖动，让运镜和旋转如丝般连贯
     smoothDt = frozen ? 0 : lerp(smoothDt, rawDt, 0.28);
@@ -1398,6 +1446,20 @@ export function createScene(canvas) {
   }
 
   window.addEventListener('resize', resize, { passive: true });
+  function visibilityChanged() {
+    cancelAnimationFrame(raf);
+    clock.stop();
+    lastFrameMs = 0;
+    sampleStart = 0;
+    sampleFrames = 0;
+    slowWindows = 0;
+    if (!document.hidden && !stopped) {
+      clock.start();
+      smoothDt = 1 / 60;
+      frame();
+    }
+  }
+  document.addEventListener('visibilitychange', visibilityChanged);
   resize();
   frame();
 
@@ -1448,6 +1510,11 @@ export function createScene(canvas) {
       else renderer.render(scene, camera);
       return renderer.domElement;
     },
-    stop: () => cancelAnimationFrame(raf),
+    stop: () => {
+      stopped = true;
+      cancelAnimationFrame(raf);
+      document.removeEventListener('visibilitychange', visibilityChanged);
+      window.removeEventListener('resize', resize);
+    },
   };
 }

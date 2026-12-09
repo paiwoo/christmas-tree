@@ -1,5 +1,5 @@
-import { createScene } from './scene.js?v=44';
-import { createHandTracker } from './hands.js?v=44';
+import { createScene } from './scene.js?v=45';
+import { createHandTracker } from './hands.js?v=45';
 import { createGiftUI } from './gifts.js?v=44';
 import { createMusicBox } from './audio.js?v=44';
 import { PALETTES } from './palette.js';
@@ -589,10 +589,15 @@ function handLost() {
 }
 
 async function startCamera() {
+  if (camBtn.disabled) return;
   camBtnLabel.textContent = '准备手势…';
   camBtn.disabled = true;
+  clearTimeout(handHintTimer);
+  $('handRetry').hidden = true;
+  $('handCopy').hidden = true;
+  $('handProgress').hidden = false;
   try {
-    tracker ??= createHandTracker({ video, onFrame: handFrame, onLost: handLost });
+    tracker ??= createHandTracker({ video, onFrame: handFrame, onLost: handLost, onStatus: handStatus });
     await tracker.start();
     camBox.hidden = false;
     coach.hidden = false;
@@ -603,16 +608,53 @@ async function startCamera() {
     camBtnLabel.textContent = '关闭手势';
   } catch (err) {
     console.warn('手势互动暂不可用：', err);
-    camBtnLabel.textContent = '暂不可用';
-    setTimeout(() => {
-      camBtnLabel.textContent = '手势互动';
-    }, 3200);
+    clearTimeout(handHintTimer);
+    const tips = {
+      NotAllowedError: '请在浏览器的网站设置中允许摄像头，然后点击重试。若在应用内打开，请复制在线地址，用 Safari、Chrome 等系统浏览器打开。',
+      SecurityError: '请用 Safari、Chrome 等系统浏览器打开 HTTPS 在线地址，再开启手势互动。',
+      NotFoundError: '请连接或启用摄像头，然后点击重试。',
+      NotReadableError: '请关闭正在使用摄像头的其他应用，然后点击重试。',
+      TimeoutError: err.stage === 'model' ? '手势模型仍未准备完成，请检查网络后重试，或切换另一个在线入口。' : '请查看浏览器的摄像头授权提示，允许后点击重试。',
+    };
+    $('handStatusText').textContent = tips[err.name] || (err.stage === 'model'
+      ? '手势识别资源尚未准备完成，请检查网络后重试，或换一个在线入口。'
+      : '请确认摄像头权限已开启，并用系统浏览器重新尝试手势互动。');
+    $('handStatus').hidden = false;
+    $('handProgress').hidden = true;
+    $('handRetry').hidden = false;
+    $('handCopy').hidden = false;
+    if (window.christmasStatus) window.christmasStatus.handError = `${err.stage}: ${err.name}: ${err.message}`;
+    camBtnLabel.textContent = '重试手势';
   } finally {
     camBtn.disabled = false;
   }
 }
 
+let handHintTimer;
+function handStatus(stage) {
+  clearTimeout(handHintTimer);
+  const messages = {
+    permission: '请在浏览器提示中允许摄像头，用手势来控制圣诞树。',
+    video: '正在准备摄像头画面…',
+    model: '正在加载手势识别模型，请稍后。首次准备时间稍长，同一浏览器再次开启通常会更快。',
+    ready: '手势已准备好，请将手掌放入画面，保持手部光线充足。',
+  };
+  $('handStatus').hidden = false;
+  $('handStatusText').textContent = messages[stage];
+  if (window.christmasStatus) {
+    window.christmasStatus.hand = stage;
+    window.christmasStatus.handError = '';
+  }
+  if (stage === 'ready') {
+    $('handProgress').hidden = true;
+    handHintTimer = setTimeout(() => { $('handStatus').hidden = true; }, 5000);
+  }
+}
+$('handRetry').addEventListener('click', startCamera);
+
 function stopCamera() {
+  clearTimeout(handHintTimer);
+  $('handStatus').hidden = true;
   tracker?.stop();
   sawHand = false;
   camBox.hidden = true;
@@ -646,8 +688,11 @@ const heroSparks = [...document.querySelectorAll('.h-spark')].map((el, i) => ({
   speed: 1.7 + (i % 3) * 0.55,
 }));
 
+let lastMusicVisualMs = 0;
 function syncMusicVisuals(nowMs) {
   requestAnimationFrame(syncMusicVisuals);
+  if (document.hidden || (nowMs && nowMs - lastMusicVisualMs < 1000 / 30 - 1)) return;
+  lastMusicVisualMs = nowMs || 0;
   const { warm, sparkle } = music.getEnergy();
   scene.setAudioEnergy(warm, sparkle);
 

@@ -17,7 +17,7 @@ const PINKY_MCP = 17, PINKY_PIP = 18, PINKY_TIP = 20;
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
-export function createHandTracker({ video, onFrame, onLost }) {
+export function createHandTracker({ video, onFrame, onLost, onStatus }) {
   let landmarker = null;
   let visionMod = null;
   let visionFiles = null;
@@ -29,6 +29,8 @@ export function createHandTracker({ video, onFrame, onLost }) {
   let raf = 0;
   let lastDetectMs = 0;
   let lastVideoTime = -1;
+  let attempt = 0;
+  let loadingLandmarker = null;
 
   let stableFrames = 0;
   let lostFrames = 0;
@@ -75,16 +77,46 @@ export function createHandTracker({ video, onFrame, onLost }) {
 
   async function start() {
     if (running) return;
-    stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: 'user', width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 24 } },
-      audio: false,
-    });
-    video.setAttribute('playsinline', '');
-    video.setAttribute('autoplay', '');
-    video.muted = true;
-    video.srcObject = stream;
-    await video.play();
-    await loadLandmarker();
+    const id = ++attempt;
+    let stage = 'permission';
+    async function wait(promise, ms) {
+      let timer;
+      try {
+        const result = await Promise.race([promise, new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new DOMException('启动等待超时', 'TimeoutError')), ms);
+        })]);
+        if (id !== attempt) throw new DOMException('启动已取消', 'AbortError');
+        return result;
+      } finally { clearTimeout(timer); }
+    }
+    try {
+      if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+        throw new DOMException('请用系统浏览器打开 HTTPS 在线页面', 'SecurityError');
+      }
+      onStatus?.(stage);
+      const request = navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user', width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 24 } },
+        audio: false,
+      });
+      // Permission may resolve after timeout or cancellation; never leave that camera running.
+      request.then(s => { if (id !== attempt) s.getTracks().forEach(t => t.stop()); }, () => {});
+      stream = await wait(request, 60000);
+      stage = 'video';
+      onStatus?.(stage);
+      video.setAttribute('playsinline', '');
+      video.setAttribute('autoplay', '');
+      video.muted = true;
+      video.srcObject = stream;
+      await wait(video.play(), 15000);
+      stage = 'model';
+      onStatus?.(stage);
+      loadingLandmarker ??= loadLandmarker().catch(error => { loadingLandmarker = null; throw error; });
+      await wait(loadingLandmarker, 90000);
+    } catch (error) {
+      error.stage = stage;
+      stop();
+      throw error;
+    }
 
     stableFrames = 0;
     lostFrames = 0;
@@ -93,6 +125,7 @@ export function createHandTracker({ video, onFrame, onLost }) {
     candidateFrames = 0;
     activeState = 'none';
     running = true;
+    onStatus?.('ready');
     loop();
   }
 
@@ -213,6 +246,7 @@ export function createHandTracker({ video, onFrame, onLost }) {
   }
 
   function stop() {
+    attempt++;
     running = false;
     cancelAnimationFrame(raf);
     stream?.getTracks().forEach((t) => t.stop());

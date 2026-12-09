@@ -8,8 +8,24 @@
 <link rel="apple-touch-icon" href="favicon.svg">
 <meta name="description" content="用手势或轻触把一棵发光星尘圣诞树散成星云、聚回树形、变成圣诞祝福。">
 <meta name="theme-color" content="#03060d">
-<link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="styles.css?v=26">
+<style>
+.startup { position:fixed;inset:0;z-index:100;background:#03060d;color:#e6edf5;display:grid;place-items:center;font:15px/1.7 system-ui,sans-serif;padding:24px;box-sizing:border-box }
+.startup[hidden],.hand-status[hidden] { display:none }
+.startup [hidden],.hand-status [hidden] { display:none !important }
+.startup__body { width:min(100%,380px) }
+.startup h2 { font-size:23px;font-weight:500;margin:0 0 18px;color:#e9d8ab }
+.startup progress { width:100%;height:6px;accent-color:#d8c18a }
+.startup p { margin:12px 0;color:#bdc9d9 }
+.startup__actions { display:flex;gap:12px;flex-wrap:wrap;align-items:center }
+.startup button,.hand-status button { font:inherit;color:#e9d8ab;background:#152031;border:1px solid #536177;border-radius:8px;padding:8px 12px;cursor:pointer }
+.startup a { color:#d8e8ff }
+.hand-status { position:fixed;z-index:30;right:max(18px,env(safe-area-inset-right));top:calc(20px + env(safe-area-inset-top));width:min(330px,calc(100vw - 64px));padding:16px;background:#0b1424;color:#e6edf5;border:1px solid #536177;border-radius:12px;font:14px/1.6 system-ui,sans-serif }
+.hand-status p { margin:0 0 12px }
+.hand-status progress { width:100%;accent-color:#d8c18a }
+.hand-status__actions { display:flex;gap:8px;flex-wrap:wrap }
+</style>
+<link id="fontStyles" rel="stylesheet" href="fonts/fonts.css" media="print" onload="this.media='all';this.dataset.ready='1'" onerror="this.dataset.error='1'">
+<link id="pageStyles" rel="stylesheet" href="styles.css?v=26" media="print" onload="this.media='all';this.dataset.ready='1'" onerror="this.dataset.error='1'">
 <script type="importmap">
 {
   "imports": {
@@ -20,6 +36,29 @@
 </script>
 </head>
 <body>
+
+<section class="startup" id="startup" aria-label="页面加载">
+  <div class="startup__body">
+    <h2>加载中，请稍后</h2>
+    <label for="startupProgress" id="startupLabel">正在连接页面资源</label>
+    <progress id="startupProgress" max="3" value="0"></progress>
+    <p id="startupNote" role="status">首次打开需要准备字体和特效资源，时间稍长；加载完成后，同一浏览器再次打开通常会更快。</p>
+    <div class="startup__actions" id="startupActions" hidden>
+      <button id="startupRetry" type="button">重新加载</button>
+      <a id="startupAlternate" href="https://paiwoo.github.io/christmas-tree/">切换在线入口</a>
+      <button id="startupCopy" type="button">复制问题信息</button>
+    </div>
+  </div>
+</section>
+<aside class="hand-status" id="handStatus" aria-label="手势启动状态" hidden>
+  <p id="handStatusText" role="status"></p>
+  <progress id="handProgress" aria-label="准备手势识别"></progress>
+  <div class="hand-status__actions">
+    <button id="handRetry" type="button" hidden>重试手势互动</button>
+    <button id="handCopy" type="button" hidden>复制问题信息</button>
+    <button id="handDismiss" type="button">收起提示</button>
+  </div>
+</aside>
 
 <canvas id="stage" aria-label="粒子圣诞树画面"></canvas>
 
@@ -279,6 +318,6 @@
 
 <noscript><p class="fallback">这棵树需要 JavaScript 才能长出来。</p></noscript>
 
-<script type="module" src="src/main.js?v=44"></script>
+<script src="src/boot.js?v=45" onerror="document.getElementById('startupNote').textContent='页面启动资源还未连接成功，请重新加载或切换在线入口。';document.getElementById('startupActions').hidden=false;document.getElementById('startupRetry').onclick=function(){location.reload();};"></script>
 </body>
 </html>

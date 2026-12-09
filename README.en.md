@@ -56,6 +56,8 @@ See [LICENSE](LICENSE) for terms covering project-owned material. Third-party li
 
 ## Feedback and updates
 
+On first visit, a progress indicator shows font and visual preparation. Repeat visits in the same browser are usually faster. Gesture startup reports camera permission, video preparation, and model loading separately; use “Copy issue details” (复制问题信息) when reporting a problem. Rendering is capped at 60 fps, with adaptive desktop resolution when frame rates remain low.
+
 Report loading, layout, or interaction problems in [Issues](https://github.com/paiwoo/christmas-tree/issues), including your device, OS, browser, steps, and what happened. Remove personal information from screenshots. Suggestions for new interactions are welcome; future updates will build on feedback.
 
 You can also follow the Chinese WeChat publication [**派温正在生成**](https://mp.weixin.qq.com/s/xBhLuxMY2CBXqh2JLOJY3g?scene=1) and leave a comment under a related project article. I will follow up there.
