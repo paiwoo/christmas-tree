@@ -7,7 +7,7 @@
   byId('startupAlternate').href = alternate;
   byId('startupRetry').onclick = () => location.reload();
   async function copy(button) {
-    const text = JSON.stringify({ version: 46, ...state, secure: isSecureContext,
+    const text = JSON.stringify({ version: 47, ...state, secure: isSecureContext,
       cameraAPI: !!navigator.mediaDevices?.getUserMedia, browser: navigator.userAgent }, null, 2);
     try {
       await navigator.clipboard.writeText(text);
@@ -48,12 +48,17 @@
       byId('startupActions').hidden = false;
     }, 15000);
   }
+  function update(value) {
+    state.progress = Math.max(state.progress || 0, value);
+    byId('startupProgress').value = state.progress;
+    byId('startupPercent').textContent = state.progress;
+  }
   function hide() {
     byId('startup').hidden = true;
     clearTimeout(slow);
     clearInterval(tipTimer);
   }
-  window.christmasLoading = { show, hide };
+  window.christmasLoading = { show, update, hide };
   byId('stage').addEventListener('webglcontextlost', () => {
     state.stage = '恢复画面';
     state.error = 'WebGL context lost';
@@ -92,7 +97,7 @@
       if (fonts.some(matches => matches.length === 0)) throw new Error('字体样式尚未就绪');
       await document.fonts.ready;
       step(40, '加载粒子画面', '03');
-      await import('./main.js?v=46');
+      await import('./main.js?v=47');
       if (state.error) throw new Error(state.error);
       step(95, '确认画面', '04');
       await new Promise(resolve => requestAnimationFrame(resolve));

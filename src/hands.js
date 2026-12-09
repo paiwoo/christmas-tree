@@ -6,6 +6,8 @@
  *   - hold  （过渡姿态）    → 保持当前状态不乱抖
  */
 
+import { fetchHandAsset } from './hand-assets.js?v=47';
+
 const VISION = new URL('../vendor/mediapipe', import.meta.url).href;
 const MODEL = new URL('../models/hand_landmarker.task', import.meta.url).href;
 
@@ -32,6 +34,8 @@ export function createHandTracker({ video, onFrame, onLost, onStatus }) {
   let attempt = 0;
   let loadingLandmarker = null;
   let modelStage = 'runtime';
+  let loadingController = null;
+  let loadedAssets = null;
 
   let stableFrames = 0;
   let lostFrames = 0;
@@ -42,9 +46,10 @@ export function createHandTracker({ video, onFrame, onLost, onStatus }) {
   let lastSwipeMs = 0;
   let lastFistX = null;
 
-  async function createLandmarker(delegate) {
-    return await visionMod.HandLandmarker.createFromOptions(visionFiles, {
-      baseOptions: { modelAssetPath: MODEL, delegate },
+  async function createLandmarker(delegate, assets = loadedAssets) {
+    if (!running) onStatus?.('initializing', { progress: 92, delegate });
+    return await visionMod.HandLandmarker.createFromOptions(assets.fileset, {
+      baseOptions: { modelAssetBuffer: assets.model, delegate },
       runningMode: 'VIDEO',
       numHands: 1,
       minHandDetectionConfidence: 0.55,
@@ -55,28 +60,75 @@ export function createHandTracker({ video, onFrame, onLost, onStatus }) {
 
   async function loadLandmarker() {
     if (landmarker) return landmarker;
-    modelStage = 'runtime';
-    visionMod = await import(`${VISION}/vision_bundle.mjs`);
-    visionFiles = await visionMod.FilesetResolver.forVisionTasks(`${VISION}/wasm`);
-    modelStage = 'model';
-    if (stream) onStatus?.('model');
-
-    // 安卓手机（如小米 15 骁龙 8 至尊版）直接采用高稳定 CPU WASM 代理，避免与 Three.js 抢 WebGL 上下文导致静默无结果；
-    // 平板/iOS/桌面优先 GPU，失败自动降级 CPU
-    const isAndroidPhone = /Android/i.test(navigator.userAgent) && Math.min(window.screen.width, window.screen.height) < 620;
-    if (isAndroidPhone) {
-      currentDelegate = 'CPU';
-      landmarker = await createLandmarker('CPU');
-    } else {
-      try {
-        currentDelegate = 'GPU';
-        landmarker = await createLandmarker('GPU');
-      } catch {
-        currentDelegate = 'CPU';
-        landmarker = await createLandmarker('CPU');
+    const controller = loadingController = new AbortController();
+    const urls = [];
+    let success = false;
+    let candidate;
+    const assets = { fileset: null, model: null };
+    const report = (stage, start, end) => info => {
+      if (controller.signal.aborted) return;
+      onStatus?.(stage, { ...info, progress: Math.round(start + (end - start) * Math.min(0.99, info.total ? info.received / info.total : 0)) });
+    };
+    try {
+      modelStage = 'runtime';
+      visionMod = await import(`${VISION}/vision_bundle.mjs`);
+      visionFiles = await visionMod.FilesetResolver.forVisionTasks(`${VISION}/wasm`);
+      if (controller.signal.aborted) throw controller.signal.reason;
+      modelStage = 'model';
+      if (stream) onStatus?.('model');
+      assets.model = globalThis.christmasOffline
+        ? await globalThis.christmasOffline.bytes('models/hand_landmarker.task')
+        : await fetchHandAsset(MODEL, { path: 'models/hand_landmarker.task', kind: 'model', expectedBytes: 7819105,
+          signal: controller.signal, onProgress: report('model', 40, 65) });
+      modelStage = 'engine';
+      onStatus?.('engine');
+      assets.fileset = { ...visionFiles };
+      if (!globalThis.christmasOffline) {
+        for (const [key, start, end, kind, expectedBytes] of [
+          ['wasmLoaderPath', 65, 68, 'script', 203819],
+          ['wasmBinaryPath', 68, 90, 'wasm', 9502124],
+        ]) {
+          const path = `vendor/mediapipe/wasm/${visionFiles[key].split('/').pop()}`;
+          const size = path.includes('nosimd') ? (kind === 'wasm' ? 9376240 : 203672) : expectedBytes;
+          const bytes = await fetchHandAsset(visionFiles[key], { path, kind, expectedBytes: size,
+            signal: controller.signal, onProgress: report('engine', start, end) });
+          const url = URL.createObjectURL(new Blob([bytes], { type: kind === 'wasm' ? 'application/wasm' : 'text/javascript' }));
+          urls.push(url);
+          assets.fileset[key] = url;
+        }
       }
+      modelStage = 'initializing';
+
+      // 安卓手机（如小米 15 骁龙 8 至尊版）直接采用高稳定 CPU WASM 代理，避免与 Three.js 抢 WebGL 上下文导致静默无结果；
+      // 平板/iOS/桌面优先 GPU，失败自动降级 CPU
+      const isAndroidPhone = /Android/i.test(navigator.userAgent) && Math.min(window.screen.width, window.screen.height) < 620;
+      if (isAndroidPhone) {
+        currentDelegate = 'CPU';
+        candidate = await createLandmarker('CPU', assets);
+      } else {
+        try {
+          currentDelegate = 'GPU';
+          candidate = await createLandmarker('GPU', assets);
+        } catch {
+          currentDelegate = 'CPU';
+          candidate = await createLandmarker('CPU', assets);
+        }
+      }
+      if (controller.signal.aborted) {
+        candidate?.close?.();
+        throw controller.signal.reason;
+      }
+      // CPU instances are reused directly; only GPU instances need source bytes for fallback.
+      if (currentDelegate === 'CPU') urls.forEach(url => URL.revokeObjectURL(url));
+      loadedAssets = currentDelegate === 'GPU' ? assets : null;
+      landmarker = candidate;
+      success = true;
+      return landmarker;
+    } finally {
+      // Live instances retain these URLs for the existing GPU-to-CPU fallback.
+      if (!success) urls.forEach(url => URL.revokeObjectURL(url));
+      if (loadingController === controller) loadingController = null;
     }
-    return landmarker;
   }
 
   async function start() {
@@ -114,8 +166,12 @@ export function createHandTracker({ video, onFrame, onLost, onStatus }) {
       await wait(video.play(), 15000);
       stage = 'runtime';
       onStatus?.(stage);
-      loadingLandmarker ??= loadLandmarker().catch(error => { loadingLandmarker = null; throw error; });
-      await wait(loadingLandmarker, 90000);
+      if (!loadingLandmarker) {
+        const pending = loadLandmarker();
+        loadingLandmarker = pending;
+        pending.catch(() => { if (loadingLandmarker === pending) loadingLandmarker = null; });
+      }
+      await wait(loadingLandmarker, 240000);
     } catch (error) {
       error.stage = stage === 'runtime' ? modelStage : stage;
       stop();
@@ -251,6 +307,10 @@ export function createHandTracker({ video, onFrame, onLost, onStatus }) {
 
   function stop() {
     attempt++;
+    if (loadingController) {
+      loadingController.abort(new DOMException('启动已取消', 'AbortError'));
+      loadingLandmarker = null;
+    }
     running = false;
     cancelAnimationFrame(raf);
     stream?.getTracks().forEach((t) => t.stop());

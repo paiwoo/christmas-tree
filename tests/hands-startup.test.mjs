@@ -10,7 +10,8 @@ async function setup({ secure = true, permission, modelFails = false } = {}) {
   const timers = new Map();
   let timerId = 0;
   const context = createContext({
-    URL, DOMException, performance,
+    URL, DOMException, performance, AbortController, Blob,
+    christmasOffline: { bytes: async () => new Uint8Array([0, 0, 80, 75]) },
     window: { isSecureContext: secure, screen: { width: 1920, height: 1080 } },
     navigator: { userAgent: 'Desktop', mediaDevices: { getUserMedia: permission || (() => Promise.resolve(stream)) } },
     setTimeout: fn => { timers.set(++timerId, fn); return timerId; },
@@ -31,7 +32,11 @@ async function setup({ secure = true, permission, modelFails = false } = {}) {
     initializeImportMeta: meta => { meta.url = 'https://example.test/src/hands.js'; },
     importModuleDynamically: () => vision,
   });
-  await mod.link(() => {});
+  const assets = new SyntheticModule(['fetchHandAsset'], function () {
+    this.setExport('fetchHandAsset', () => { throw new Error('Offline startup must not fetch'); });
+  }, { context });
+  await assets.link(() => {});
+  await mod.link(() => assets);
   await mod.evaluate();
   const video = { setAttribute() {}, play: async () => {}, readyState: 0, srcObject: null };
   const tracker = mod.namespace.createHandTracker({ video, onStatus: stage => events.push(stage) });
@@ -46,13 +51,13 @@ const insecure = await setup({ secure: false });
 await assert.rejects(insecure.tracker.start(), e => e.name === 'SecurityError');
 
 const broken = await setup({ modelFails: true });
-await assert.rejects(broken.tracker.start(), e => e.stage === 'model');
+await assert.rejects(broken.tracker.start(), e => e.stage === 'initializing');
 assert.equal(broken.stopped(), 1, 'Failed model initialization must release the camera');
 assert.equal(broken.video.srcObject, null);
 
 const good = await setup();
 await good.tracker.start();
-assert.deepEqual(good.events, ['permission', 'video', 'runtime', 'model', 'ready']);
+assert.deepEqual(good.events, ['permission', 'video', 'runtime', 'model', 'engine', 'initializing', 'ready']);
 assert.equal(good.tracker.running, true);
 good.tracker.stop();
 assert.equal(good.stopped(), 1);
