@@ -6,7 +6,7 @@
 
 **简体中文 · [English](README.en.md)**
 
-[在线地址 1 · Cloudflare](https://christmas.paiven.ccwu.cc/) · [在线地址 2 · GitHub Pages](https://paiwoo.github.io/christmas-tree/) · [下载地址 1](https://v.v8l.cn/s/QKnaMPG) · [下载地址 2](https://github.com/paiwoo/christmas-tree/releases/latest) · [反馈问题](https://github.com/paiwoo/christmas-tree/issues)
+[在线地址 1 · Cloudflare](https://christmas.paiven.ccwu.cc/wish/) · [在线地址 2 · GitHub Pages](https://paiwoo.github.io/christmas-tree/wish/) · [下载地址 1](https://v.v8l.cn/s/QKnaMPG) · [下载地址 2](https://github.com/paiwoo/christmas-tree/releases/latest) · [反馈问题](https://github.com/paiwoo/christmas-tree/issues)
 
 ![粒子圣诞树，带祝福文字与倒计时](docs/preview.jpg)
 
@@ -14,7 +14,7 @@
 
 | 我想做什么 | 打开方式 |
 | --- | --- |
-| 马上体验，或发给朋友 | 打开[在线地址 1](https://christmas.paiven.ccwu.cc/) 或[在线地址 2](https://paiwoo.github.io/christmas-tree/)，无需安装 |
+| 马上体验，或发给朋友 | 打开[在线地址 1](https://christmas.paiven.ccwu.cc/wish/) 或[在线地址 2](https://paiwoo.github.io/christmas-tree/wish/)，无需安装 |
 | 下载后断网使用 | 从[下载地址 1](https://v.v8l.cn/s/QKnaMPG)下载最新版 HTML；[下载地址 2](https://github.com/paiwoo/christmas-tree/releases/latest) 提供 ZIP，解压后打开 HTML |
 | 自己修改或部署 | 下载 `christmas-tree-source.zip`，见文末部署说明 |
 
@@ -70,7 +70,15 @@
 
 ### 静态网站部署
 
-将源码包中的项目目录完整上传到支持 HTTPS 的静态托管平台，例如 GitHub Pages 或 Cloudflare Pages。保留目录结构，无需构建、后端或 AI API。
+可以直接将完整源码目录上传到支持 HTTPS 的静态托管平台。需要选择构建版本时，使用 Node.js 22 或更新版本，无需安装依赖：
+
+```sh
+npm run build       # dist-public：包含“更多”入口
+npm run build:pure  # dist-pure：不包含该入口及相关资源
+npm run build:site  # dist-site：根目录为纯净版，wish/ 为社区版
+```
+
+将对应产物目录上传到 GitHub Pages 或 Cloudflare Pages。`dist-public`、`dist-pure` 可独立部署在任意子目录；`dist-site` 需整体部署，以便 `wish/` 复用根目录中的字体、音频和运行库。仓库的 GitHub Pages 工作流会自动构建并发布 `dist-site`，Pages 的部署来源须设为 GitHub Actions。无需后端或 AI API。
 
 Three.js、手势运行库、WASM、模型、字体和音乐随项目提供，不依赖海外 CDN。部署的使用范围仍须遵守上述许可。
 

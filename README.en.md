@@ -6,7 +6,7 @@ An interactive particle tree with aurora, snow, gift boxes, and a Christmas coun
 
 **[简体中文](README.md) · English**
 
-[Live demo 1 · Cloudflare](https://christmas.paiven.ccwu.cc/) · [Live demo 2 · GitHub Pages](https://paiwoo.github.io/christmas-tree/) · [Download 1](https://v.v8l.cn/s/QKnaMPG) · [Download 2](https://github.com/paiwoo/christmas-tree/releases/latest) · [Report an issue](https://github.com/paiwoo/christmas-tree/issues)
+[Live demo 1 · Cloudflare](https://christmas.paiven.ccwu.cc/wish/) · [Live demo 2 · GitHub Pages](https://paiwoo.github.io/christmas-tree/wish/) · [Download 1](https://v.v8l.cn/s/QKnaMPG) · [Download 2](https://github.com/paiwoo/christmas-tree/releases/latest) · [Report an issue](https://github.com/paiwoo/christmas-tree/issues)
 
 ![Particle Christmas tree with greeting and countdown](docs/preview.jpg)
 
@@ -14,7 +14,7 @@ An interactive particle tree with aurora, snow, gift boxes, and a Christmas coun
 
 | What you want | Where to start |
 | --- | --- |
-| Try it or share it with a friend | Open [live demo 1](https://christmas.paiven.ccwu.cc/) or [live demo 2](https://paiwoo.github.io/christmas-tree/); no installation required |
+| Try it or share it with a friend | Open [live demo 1](https://christmas.paiven.ccwu.cc/wish/) or [live demo 2](https://paiwoo.github.io/christmas-tree/wish/); no installation required |
 | Use it without a connection | Download the latest HTML from [Download 1](https://v.v8l.cn/s/QKnaMPG). Get the ZIP from [Download 2](https://github.com/paiwoo/christmas-tree/releases/latest) and extract it |
 | Modify or host it yourself | Download `christmas-tree-source.zip`; see deployment below |
 
@@ -70,7 +70,15 @@ These steps are for people who want to modify or host the project. For everyday 
 
 ### Static hosting
 
-Upload the complete project directory to an HTTPS static host, such as GitHub Pages or Cloudflare Pages. Keep the directory structure. No build step, backend, or AI API is required.
+The complete source directory can be served directly by an HTTPS static host. To select a build, use Node.js 22 or newer; no dependency installation is required:
+
+```sh
+npm run build       # dist-public: includes the optional creator entry
+npm run build:pure  # dist-pure: excludes the entry and its resources
+npm run build:site  # dist-site: pure root, community version in wish/
+```
+
+Upload the selected output directory to GitHub Pages or Cloudflare Pages. `dist-public` and `dist-pure` each support deployment under any subdirectory. Deploy `dist-site` as a whole: `wish/` shares fonts, audio, and runtime files with its parent. The included GitHub Pages workflow builds and publishes `dist-site`; set the Pages deployment source to GitHub Actions. No backend or AI API is required.
 
 Three.js, the hand-tracking runtime, WASM, model, fonts, and music are included. There are no external CDN dependencies. Deployments must still comply with the applicable licenses.
 

@@ -1,0 +1,11 @@
+{
+  "name": "particle-christmas-tree",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs public",
+    "build:pure": "node scripts/build.mjs pure",
+    "build:site": "node scripts/build.mjs site",
+    "test": "node --experimental-vm-modules --test tests/*.test.mjs"
+  }
+}

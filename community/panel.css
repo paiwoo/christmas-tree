@@ -1,0 +1,52 @@
+.community-panel {
+  width: min(400px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 30px 28px 26px;
+  overflow: auto;
+  border: 1px solid var(--line-strong, rgb(210 236 255 / 34%));
+  border-radius: 16px;
+  background: rgb(10 18 31 / 94%);
+  color: var(--ink, #f2f8ff);
+  font: var(--ui, 14px/1.6 system-ui, sans-serif);
+  text-align: center;
+}
+.community-panel:modal { overscroll-behavior: contain; }
+.community-panel::backdrop {
+  background: rgb(2 5 13 / 58%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.community-panel h1 {
+  margin: 0 28px 16px;
+  font: 400 25px/1.35 var(--serif-cn, serif);
+}
+.community-panel h2 { margin: 26px 0 14px; font-size: 14px; font-weight: 500; line-height: 1.5; }
+.community-panel__intro { margin: 0; color: #c0cedf; font-size: 13px; line-height: 1.85; }
+.community-panel__close { position: absolute; top: 8px; right: 8px; margin: 0; }
+.community-panel__close button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #b8c8db;
+  cursor: pointer;
+}
+.community-panel__close button:hover { color: #f2f8ff; }
+.community-panel__qr { display: block; width: min(210px, 100%); height: auto; margin: 0 auto; border-radius: 4px; }
+.community-panel__hint { margin: 12px 0 4px; color: #a9bad0; font-size: 12px; line-height: 1.6; }
+.community-panel__search { margin: 0 0 22px; color: #a9bad0; font-size: 12px; line-height: 1.6; }
+.community-panel__links { display: flex; justify-content: center; gap: 22px; border-top: 1px solid var(--line, rgb(210 236 255 / 16%)); padding-top: 14px; }
+.community-panel__links a { display: inline-flex; align-items: center; min-height: 44px; color: #c8d8eb; font-size: 12px; text-underline-offset: 4px; }
+.community-panel__links a:hover { color: #fff; }
+.community-panel__hide { min-height: 44px; padding: 8px 12px; margin-top: 4px; border: 0; background: transparent; color: #a9bad0; font: inherit; font-size: 12px; cursor: pointer; }
+@media (height < 620px) {
+  .community-panel { padding-top: 24px; }
+  .community-panel__qr { width: 160px; }
+  .community-panel h2 { margin-top: 18px; }
+}
