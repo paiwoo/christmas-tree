@@ -6,7 +6,7 @@
 
 **简体中文 · [English](README.en.md)**
 
-[在线地址 1 · Cloudflare](https://christmas.paiven.ccwu.cc/) · [在线地址 2 · GitHub Pages](https://paiwoo.github.io/christmas-tree/) · [下载离线版](https://github.com/paiwoo/christmas-tree/releases/latest) · [反馈问题](https://github.com/paiwoo/christmas-tree/issues)
+[在线地址 1 · Cloudflare](https://christmas.paiven.ccwu.cc/) · [在线地址 2 · GitHub Pages](https://paiwoo.github.io/christmas-tree/) · [下载地址 1](https://v.v8l.cn/s/QKnaMPG) · [下载地址 2](https://github.com/paiwoo/christmas-tree/releases/latest) · [反馈问题](https://github.com/paiwoo/christmas-tree/issues)
 
 ![粒子圣诞树，带祝福文字与倒计时](docs/preview.jpg)
 
@@ -15,8 +15,10 @@
 | 我想做什么 | 打开方式 |
 | --- | --- |
 | 马上体验，或发给朋友 | 打开[在线地址 1](https://christmas.paiven.ccwu.cc/) 或[在线地址 2](https://paiwoo.github.io/christmas-tree/)，无需安装 |
-| 下载后断网使用 | 下载 Release 中的 `christmas-tree-offline.zip`，解压后打开 HTML |
+| 下载后断网使用 | 从[下载地址 1](https://v.v8l.cn/s/QKnaMPG)下载最新版 HTML；[下载地址 2](https://github.com/paiwoo/christmas-tree/releases/latest) 提供 ZIP，解压后打开 HTML |
 | 自己修改或部署 | 下载 `christmas-tree-source.zip`，见文末部署说明 |
+
+如果下载慢，优先使用[下载地址 1](https://v.v8l.cn/s/QKnaMPG)。
 
 打开后，先点一下页面开启音乐，再点画面上的按钮就能玩。不开摄像头也可以使用。在线访问较慢时，可以选择离线包；离线文件已包含画面、字体、音乐和运行资源，无需先访问在线版。
 
@@ -29,7 +31,7 @@
 | iPhone | 用 Safari 打开；首次轻触开启音乐 | 可安装 **HTML Local Library for Safari**，将 HTML 导入该工具后打开 |
 | iPad | 建议先使用在线版，浏览器能力会因系统版本而异 | 需要支持运行本地 HTML 的工具；此离线打开方式尚未在 iPad 实测 |
 
-**iPhone 离线打开：** 下载 ZIP → 解压 → 将 `christmas-tree.html` 导入 **HTML Local Library for Safari** → 在该工具中打开。系统「文件」App 或聊天软件的预览可能只显示静止画面，不代表文件损坏。工具的可用地区和收费情况以 App Store 为准。
+**iPhone 离线打开：** 从下载地址 1 下载最新版 HTML，导入 **HTML Local Library for Safari** 后打开。使用下载地址 2 时，先解压 ZIP，再导入其中的 `christmas-tree.html`。系统「文件」App 或聊天软件的预览可能只显示静止画面，不代表文件损坏。工具的可用地区和收费情况以 App Store 为准。
 
 手势功能需要浏览器或本地工具提供摄像头权限。在线版使用 HTTPS；离线工具不支持摄像头时，仍可用按钮和触屏。iPhone 的网页全屏能力取决于系统与浏览器，可尝试 Safari「添加到主屏幕」。
 

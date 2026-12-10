@@ -6,7 +6,7 @@ An interactive particle tree with aurora, snow, gift boxes, and a Christmas coun
 
 **[简体中文](README.md) · English**
 
-[Live demo 1 · Cloudflare](https://christmas.paiven.ccwu.cc/) · [Live demo 2 · GitHub Pages](https://paiwoo.github.io/christmas-tree/) · [Offline download](https://github.com/paiwoo/christmas-tree/releases/latest) · [Report an issue](https://github.com/paiwoo/christmas-tree/issues)
+[Live demo 1 · Cloudflare](https://christmas.paiven.ccwu.cc/) · [Live demo 2 · GitHub Pages](https://paiwoo.github.io/christmas-tree/) · [Download 1](https://v.v8l.cn/s/QKnaMPG) · [Download 2](https://github.com/paiwoo/christmas-tree/releases/latest) · [Report an issue](https://github.com/paiwoo/christmas-tree/issues)
 
 ![Particle Christmas tree with greeting and countdown](docs/preview.jpg)
 
@@ -15,8 +15,10 @@ An interactive particle tree with aurora, snow, gift boxes, and a Christmas coun
 | What you want | Where to start |
 | --- | --- |
 | Try it or share it with a friend | Open [live demo 1](https://christmas.paiven.ccwu.cc/) or [live demo 2](https://paiwoo.github.io/christmas-tree/); no installation required |
-| Use it without a connection | Download `christmas-tree-offline.zip` from Releases, extract it, and open the HTML |
+| Use it without a connection | Download the latest HTML from [Download 1](https://v.v8l.cn/s/QKnaMPG). Get the ZIP from [Download 2](https://github.com/paiwoo/christmas-tree/releases/latest) and extract it |
 | Modify or host it yourself | Download `christmas-tree-source.zip`; see deployment below |
+
+If downloads are slow, try [Download 1](https://v.v8l.cn/s/QKnaMPG) first.
 
 Tap or click the page once to enable music, then use the on-screen buttons. A camera is optional. If the live page loads slowly, use the offline package. Its HTML includes the visuals, fonts, music, and runtime resources; you do not need to visit the live page first.
 
@@ -29,7 +31,7 @@ Tap or click the page once to enable music, then use the on-screen buttons. A ca
 | iPhone | Open in Safari; tap once to enable music | Import the HTML into **HTML Local Library for Safari**, then open it there |
 | iPad | Start with the live page; browser capabilities vary by OS version | Requires an app that runs local HTML; this offline workflow has not been tested on an iPad |
 
-**iPhone offline steps:** Download the ZIP → extract it → import `christmas-tree.html` into **HTML Local Library for Safari** → open it in that app. Files or chat-app previews may show a still image instead of running the page. App availability and pricing depend on the App Store.
+**iPhone offline steps:** Download the latest HTML from Download 1, import it into **HTML Local Library for Safari**, and open it there. If using Download 2, extract the ZIP first and import `christmas-tree.html`. Files or chat-app previews may show a still image instead of running the page. App availability and pricing depend on the App Store.
 
 Gestures require camera permission in the browser or local HTML app. The live page uses HTTPS. If your offline app does not support camera access, buttons and touch remain available. Fullscreen support on iPhone depends on the OS and browser; try Safari’s **Add to Home Screen** option.
 
